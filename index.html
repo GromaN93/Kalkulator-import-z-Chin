@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator importu z Chin - PLN</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+      color: #2a2a2a;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+      width: 100%;
+      max-width: 600px;
+      padding: 30px 40px 50px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 700;
+      color: #334e68;
+      margin-bottom: 30px;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 6px 0;
+      font-weight: 600;
+      color: #334e68;
+      font-size: 0.95rem;
+    }
+
+    label span.currency {
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: #4f8ef7;
+      margin-left: 6px;
+      user-select: none;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      transition: border-color 0.3s ease;
+      outline-offset: 2px;
+      box-sizing: border-box;
+    }
+
+    input[type="number"]:focus {
+      border-color: #4f8ef7;
+      outline: none;
+      box-shadow: 0 0 8px rgba(79, 142, 247, 0.4);
+    }
+
+    button {
+      margin-top: 35px;
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(90deg, #4f8ef7 0%, #145cdf 100%);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(79, 142, 247, 0.5);
+      transition: background 0.4s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #145cdf 0%, #0b3ea7 100%);
+    }
+
+    .result-container {
+      margin-top: 40px;
+      display: none;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    /* Animacja pulsowania */
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 20px rgba(255,0,0,0.4); }
+      50% { transform: scale(1.03); box-shadow: 0 0 30px rgba(255,0,0,0.6); }
+      100% { transform: scale(1); box-shadow: 0 0 20px rgba(255,0,0,0.4); }
+    }
+
+    .single-cost {
+      background: linear-gradient(135deg, #4f8ef7 0%, #145cdf 100%);
+      color: white;
+      font-weight: 700;
+      font-size: 1.6rem;
+      text-align: center;
+      padding: 20px 0;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(20, 92, 207, 0.5);
+      user-select: none;
+      border: 2px solid red;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      font-size: 1rem;
+      color: #334e68;
+    }
+
+    thead tr {
+      background: #4f8ef7;
+      color: white;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 4px 8px rgba(79, 142, 247, 0.4);
+    }
+
+    thead th {
+      padding: 14px 12px;
+      text-align: left;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    tbody tr {
+      background: #f0f6fc;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(79, 142, 247, 0.15);
+      transition: background 0.3s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #e2ecff;
+    }
+
+    tbody td {
+      padding: 14px 12px;
+      border-left: 6px solid transparent;
+      user-select: text;
+    }
+
+    tbody tr:hover td {
+      background: #d0e2ff;
+    }
+
+    tbody tr td:first-child {
+      font-weight: 600;
+    }
+
+    /* Czerwone obramowanie i wyróżnienie ostatniego wiersza */
+    .highlight-total {
+      border: 2px solid red;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 25px 20px 40px;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      button {
+        font-size: 1rem;
+        padding: 12px;
+      }
+      .single-cost {
+        font-size: 1.3rem;
+        padding: 15px 0;
+      }
+      table {
+        font-size: 0.9rem;
+      }
+      label {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Kalkulator importu z Chin do Polski</h1>
+
+    <label for="unitPrice">
+      Cena jednostkowa produktu:
+      <span class="currency">PLN</span>
+    </label>
+    <input type="number" id="unitPrice" min="0" step="0.01" value="45" />
+
+    <label for="quantity">Ilość produktów:</label>
+    <input type="number" id="quantity" min="1" step="1" value="100" />
+
+    <label for="transportCost">
+      Koszt transportu do Polski:
+      <span class="currency">PLN</span>
+    </label>
+    <input type="number" id="transportCost" min="0" step="0.01" value="2250" />
+
+    <label for="customsDuty">
+      Stawka cła (% od towaru + transportu):
+    </label>
+    <input type="number" id="customsDuty" min="0" step="0.01" value="3" />
+
+    <label for="vatRate">
+      Stawka VAT (% od towaru + transportu + cła):
+    </label>
+    <input type="number" id="vatRate" min="0" step="0.01" value="23" />
+
+    <button id="calculateBtn">Oblicz koszt importu</button>
+
+    <div class="result-container" id="resultContainer">
+      <div class="single-cost" id="singleCost"></div>
+      <table>
+        <thead>
+          <tr><th>Pozycja</th><th>Wartość</th></tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('calculateBtn').addEventListener('click', () => {
+      const unitPrice = parseFloat(document.getElementById('unitPrice').value);
+      const quantity = parseInt(document.getElementById('quantity').value);
+      const transportCost = parseFloat(document.getElementById('transportCost').value);
+      const customsDutyPercent = parseFloat(document.getElementById('customsDuty').value);
+      const vatPercent = parseFloat(document.getElementById('vatRate').value);
+
+      if (
+        isNaN(unitPrice) || unitPrice < 0 ||
+        isNaN(quantity) || quantity < 1 ||
+        isNaN(transportCost) || transportCost < 0 ||
+        isNaN(customsDutyPercent) || customsDutyPercent < 0 ||
+        isNaN(vatPercent) || vatPercent < 0
+      ) {
+        alert('Proszę podać poprawne wartości (wszystkie muszą być dodatnie, ilość >= 1)');
+        return;
+      }
+
+      const goodsValuePLN = unitPrice * quantity;
+      const customsDutyBase = goodsValuePLN + transportCost;
+      const customsDutyPLN = customsDutyBase * (customsDutyPercent / 100);
+      const vatBasePLN = goodsValuePLN + transportCost + customsDutyPLN;
+      const vatPLN = vatBasePLN * (vatPercent / 100);
+      const totalCostPLN = vatBasePLN + vatPLN;
+      const costPerPiecePLN = totalCostPLN / quantity;
+
+      document.getElementById('singleCost').textContent =
+        `Koszt jednej sztuki: ${costPerPiecePLN.toFixed(2)} zł`;
+
+      const rows = [
+        ['Wartość towaru (PLN)', `${goodsValuePLN.toFixed(2)} zł`],
+        ['Koszt transportu (PLN)', `${transportCost.toFixed(2)} zł`],
+        ['Cło (PLN)', `${customsDutyPLN.toFixed(2)} zł`],
+        ['Podstawa opodatkowania VAT (PLN)', `${vatBasePLN.toFixed(2)} zł`],
+        ['VAT (PLN)', `${vatPLN.toFixed(2)} zł`],
+        ['Całkowity koszt importu (PLN)', `${totalCostPLN.toFixed(2)} zł`]
+      ];
+
+      const tableBody = document.getElementById('resultTableBody');
+      tableBody.innerHTML = '';
+      rows.forEach(([desc, val], index) => {
+        const tr = document.createElement('tr');
+        if (index === rows.length - 1) tr.classList.add('highlight-total');
+        const tdDesc = document.createElement('td');
+        const tdVal = document.createElement('td');
+        tdDesc.textContent = desc;
+        tdVal.textContent = val;
+        tr.appendChild(tdDesc);
+        tr.appendChild(tdVal);
+        tableBody.appendChild(tr);
+      });
+
+      document.getElementById('resultContainer').style.display = 'flex';
+    });
+  </script>
+</body>
+</html>
